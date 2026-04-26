@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="面積計算">
+<meta name="theme-color" content="#5B7553">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>面積・資材カリキュレーター</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--g:#5B7553;--gd:#3D5A36;--bg:#F4F1EC;--card:#fff;--border:#E8E4DD;--muted:#8A8477;--text:#2C2820;--sub:#B0AAA2;--safe-b:env(safe-area-inset-bottom,0px)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);font-family:'Noto Sans JP',sans-serif;color:var(--text);overflow-x:hidden}
+input{font-size:16px!important}
+.app{max-width:520px;margin:0 auto;padding:20px 16px calc(40px + var(--safe-b))}
+.header{text-align:center;margin-bottom:20px}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--g),var(--gd));margin-bottom:10px;box-shadow:0 2px 8px rgba(61,90,54,.3);font-size:22px}
+.header h1{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.header p{font-size:12px;color:var(--muted);margin-top:4px;font-weight:300}
+.unit-bar{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:20px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.04);display:flex;align-items:center;gap:10px}
+.unit-bar>span{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+.unit-btns,.mode-btns,.type-btns{display:flex;flex:1;gap:4px;background:var(--bg);border-radius:8px;padding:3px}
+.unit-btn,.mode-btn,.type-btn{flex:1;padding:7px 0;border-radius:6px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Mono',monospace;background:transparent;color:var(--muted);transition:all .15s}
+.mode-btn,.type-btn{font-family:'Noto Sans JP',sans-serif;padding:6px 0}
+.unit-btn.active,.mode-btn.active{background:var(--g);color:#fff;box-shadow:0 1px 4px rgba(61,90,54,.3)}
+.type-btn.active-sheet{background:var(--g);color:#fff}
+.type-btn.active-paint{background:#7B6534;color:#fff}
+.sec-hdr{margin-top:24px;margin-bottom:12px}.sec-hdr .row{display:flex;align-items:center;gap:7px}.sec-hdr .icon{font-size:16px;color:var(--g)}.sec-hdr .title{font-size:14px;font-weight:600}.sec-hdr .sub{font-size:11px;color:#A09B93;margin-top:2px;margin-left:23px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.04);position:relative}.card.accent-s{border-color:#D2DCCE}.card.accent-p{border-color:#E0D5C0}.card .remove{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:6px;border:1px solid var(--border);background:#FAFAF8;cursor:pointer;font-size:12px;color:var(--sub);display:flex;align-items:center;justify-content:center}
+.field{margin-bottom:8px}.field-label{font-size:11px;font-weight:500;color:var(--muted);margin-bottom:4px}.row-2{display:flex;gap:10px}.row-2 .field{flex:1}
+.text-input,.num-input{width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:#FAFAF8;font-size:13px;color:var(--text);outline:none;transition:border-color .15s}.text-input{font-family:'Noto Sans JP',sans-serif}.num-input{font-family:'DM Mono',monospace}.text-input:focus,.num-input:focus{border-color:var(--g)}
+.area-badge{margin-top:8px;padding:6px 10px;border-radius:6px;background:#EDEAE4;font-size:12px;color:var(--g);font-family:'DM Mono',monospace;font-weight:500;display:none}.area-badge.visible{display:block}
+.mode-toggle{margin:10px 0 8px}
+.zone-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.zone-chip{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;border:1.5px solid #D5D0C8;background:transparent;color:#6B6560;cursor:pointer;font-family:'Noto Sans JP',sans-serif;transition:all .15s}.zone-chip.active{border-color:var(--g);background:var(--g);color:#fff}
+.add-btn{width:100%;padding:10px 0;border-radius:10px;border:1.5px dashed #D5D0C8;background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;font-family:'Noto Sans JP',sans-serif;margin-bottom:4px}
+.calc-btn{width:100%;padding:14px 0;border:none;border-radius:12px;font-size:15px;font-weight:600;font-family:'Noto Sans JP',sans-serif;margin-top:8px;margin-bottom:8px;transition:all .2s;cursor:pointer}.calc-btn.on{background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;box-shadow:0 4px 14px rgba(61,90,54,.3)}.calc-btn.off{background:#D5D0C8;color:#A09B93;cursor:default}
+.results{margin-top:16px;animation:fadeIn .3s ease}
+.result-card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.04)}.result-card .mat-name{font-size:14px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge-set{font-size:10px;padding:2px 8px;border-radius:10px;background:#FFF3E0;color:#E65100;font-weight:600}
+.badge-paint{font-size:10px;padding:2px 8px;border-radius:10px;background:#FFF8E1;color:#7B6534;font-weight:600}
+.badge-sheet{font-size:10px;padding:2px 8px;border-radius:10px;background:#EDF2EB;color:var(--g);font-weight:600}
+.zone-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}.zone-tag{font-size:10px;padding:2px 8px;border-radius:10px;background:#EDF2EB;color:var(--g);font-weight:500}
+.r-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:12px}.r-row .label{color:var(--muted)}.r-row .val{font-family:'DM Mono',monospace;font-weight:500;color:#6B6560}.r-row.hl .val{font-weight:700;color:var(--text);font-size:14px}.r-row.sub .label,.r-row.sub .val{color:var(--sub);font-weight:400}
+.divider{border-top:1px dashed var(--border);margin:8px 0}
+.subtotal{margin-top:10px;padding-top:10px;border-top:1.5px solid var(--border);display:flex;justify-content:space-between;align-items:center}.subtotal .label{font-size:12px;font-weight:500;color:var(--muted)}.subtotal .val{font-size:18px;font-weight:700;color:var(--gd);font-family:'DM Mono',monospace}
+.stock-box{margin-top:12px;padding:12px;border-radius:10px;background:#FFFBF0;border:1px solid #F0E6C8}.stock-box .stitle{font-size:11px;font-weight:600;color:#B8860B;margin-bottom:8px}.stock-plus{color:#2E7D32}.stock-minus{color:#C62828}.stock-note{font-size:11px;color:#C62828;margin-top:4px;font-weight:500}
+.stock-input-area{margin-top:6px;padding-top:10px;border-top:1px dashed var(--border)}
+.grand{background:linear-gradient(135deg,var(--gd),#2C4228);border-radius:14px;padding:18px;text-align:center;box-shadow:0 4px 16px rgba(61,90,54,.25)}.grand .label{font-size:11px;color:rgba(255,255,255,.7);margin-bottom:4px}.grand .val{font-size:28px;font-weight:700;color:#fff;font-family:'DM Mono',monospace}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+var S={
+  unit:'m',
+  zones:[{id:1,name:'床面',inputMode:'dim',width:'',height:'',directArea:''},{id:2,name:'壁面A',inputMode:'dim',width:'',height:'',directArea:''}],
+  materials:[{id:1,name:'カーペット',matType:'sheet',width:'',height:'',saleMode:'piece',unitPrice:'',pcsPerSet:'',setPrice:'',stockPcs:'',targetZoneIds:[1],
+    coverage:'',canSize:'',canPrice:'',coats:'1',stockLiters:''}],
+  showResults:false,nextId:100
+};
+var UNITS=[{key:'m',label:'m / m²',factor:1},{key:'cm',label:'cm / cm²',factor:100},{key:'mm',label:'mm / mm²',factor:1000}];
+function genId(){return ++S.nextId}
+function convLen(v,f,t){if(!v&&v!==0)return'';var n=parseFloat(v);if(isNaN(n))return v;return parseFloat((n*UNITS.find(function(u){return u.key===t}).factor/UNITS.find(function(u){return u.key===f}).factor).toPrecision(10)).toString()}
+function convArea(v,f,t){if(!v&&v!==0)return'';var n=parseFloat(v);if(isNaN(n))return v;var ff=UNITS.find(function(u){return u.key===f}).factor;var tf=UNITS.find(function(u){return u.key===t}).factor;return parseFloat((n*(tf*tf)/(ff*ff)).toPrecision(10)).toString()}
+function aU(){return S.unit==='m'?'m²':S.unit==='cm'?'cm²':'mm²'}
+function zA(z){if(z.inputMode==='direct'){var a=parseFloat(z.directArea);return a>0?a:0}var w=parseFloat(z.width),hh=parseFloat(z.height);return(w>0&&hh>0)?w*hh:0}
+function fA(v){var u=aU();if(v===0)return'0 '+u;if(v>=10000)return v.toLocaleString(undefined,{maximumFractionDigits:1})+' '+u;if(v>=100)return v.toLocaleString(undefined,{maximumFractionDigits:2})+' '+u;return parseFloat(v.toPrecision(6))+' '+u}
+function canCalc(){return S.zones.some(function(z){return zA(z)>0})&&S.materials.some(function(m){if(m.targetZoneIds.length===0)return false;if(m.matType==='paint')return parseFloat(m.coverage)>0;return parseFloat(m.width)>0&&parseFloat(m.height)>0})}
+
+/* Convert coverage m²/L to current-unit²/L */
+function covInUnit(covM2){var f=UNITS.find(function(u){return u.key===S.unit}).factor;return covM2*f*f}
+
+function h(tag,attrs){var el=document.createElement(tag);if(attrs)Object.entries(attrs).forEach(function(e){var k=e[0],v=e[1];if(k===‘class’)el.className=v;else if(k.startsWith(‘on’))el.addEventListener(k.slice(2).toLowerCase(),v);else el.setAttribute(k,v)});for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c!=null)el.appendChild(typeof c===‘string’?document.createTextNode(c):c)}return el}
+function makeNumInput(obj,key,ph,onInp){var inp=document.createElement(‘input’);inp.className=‘num-input’;inp.type=‘text’;inp.inputMode=‘decimal’;inp.placeholder=ph||‘0.00’;inp.value=obj[key]||’’;inp.addEventListener(‘input’,function(){var v=this.value;if(v===’’||/^-?\d*.?\d*$/.test(v)){obj[key]=v;S.showResults=false;if(onInp)onInp();refreshCalcBtn()}else this.value=obj[key]||’’});inp.addEventListener(‘focus’,function(){this.style.borderColor=‘var(–g)’});inp.addEventListener(‘blur’,function(){this.style.borderColor=’’});return inp}
+function makeTextInput(obj,key,ph){var inp=document.createElement(‘input’);inp.className=‘text-input’;inp.type=‘text’;inp.placeholder=ph||’’;inp.value=obj[key]||’’;inp.addEventListener(‘input’,function(){obj[key]=this.value;S.showResults=false});inp.addEventListener(‘focus’,function(){this.style.borderColor=‘var(–g)’});inp.addEventListener(‘blur’,function(){this.style.borderColor=’’});return inp}
+function mkField(lbl,inp){var d=document.createElement(‘div’);d.className=‘field’;var l=document.createElement(‘div’);l.className=‘field-label’;l.textContent=lbl;d.appendChild(l);d.appendChild(inp);return d}
+function mkRow2(a,b){var d=document.createElement(‘div’);d.className=‘row-2’;d.appendChild(a);d.appendChild(b);return d}
+function rRow(lbl,val,cls){var d=h(‘div’,{class:‘r-row’+(cls?’ ‘+cls:’’)});d.appendChild(h(‘span’,{class:‘label’},lbl));d.appendChild(h(‘span’,{class:‘val’},val));return d}
+function secHdr(icon,title,sub){var d=h(‘div’,{class:‘sec-hdr’});d.appendChild(h(‘div’,{class:‘row’},h(‘span’,{class:‘icon’},icon),h(‘span’,{class:‘title’},title)));if(sub)d.appendChild(h(‘p’,{class:‘sub’},sub));return d}
+function refreshCalcBtn(){var btn=document.getElementById(‘calc-btn’);if(btn)btn.className=’calc-btn ’+(canCalc()?‘on’:‘off’)}
+
+function render(){
+var app=document.getElementById(‘app’);app.innerHTML=’’;var u=S.unit;
+
+app.appendChild(h(‘div’,{class:‘header’},h(‘div’,{class:‘logo’},‘⊞’),h(‘h1’,null,‘面積・資材カリキュレーター’),h(‘p’,null,‘エリア面積と素材・塗料から必要数・費用を算出’)));
+
+/* Unit */
+var ub=h(‘div’,{class:‘unit-bar’},h(‘span’,null,‘単位’));var ubtns=h(‘div’,{class:‘unit-btns’});
+UNITS.forEach(function(uu){ubtns.appendChild(h(‘button’,{class:‘unit-btn’+(u===uu.key?’ active’:’’),onClick:function(){
+if(u===uu.key)return;
+S.zones.forEach(function(z){z.width=convLen(z.width,u,uu.key);z.height=convLen(z.height,u,uu.key);z.directArea=convArea(z.directArea,u,uu.key)});
+S.materials.forEach(function(m){m.width=convLen(m.width,u,uu.key);m.height=convLen(m.height,u,uu.key)});
+S.unit=uu.key;S.showResults=false;render();
+}},uu.label))});ub.appendChild(ubtns);app.appendChild(ub);
+
+/* ─── Zones ─── */
+app.appendChild(secHdr(‘▦’,‘エリア設定’,‘施工する面の寸法または面積を入力’));
+S.zones.forEach(function(z,i){
+var card=h(‘div’,{class:‘card’});
+if(S.zones.length>1)card.appendChild(h(‘button’,{class:‘remove’,onClick:function(){S.zones=S.zones.filter(function(zz){return zz.id!==z.id});S.materials.forEach(function(m){m.targetZoneIds=m.targetZoneIds.filter(function(id){return id!==z.id})});S.showResults=false;render()}},‘×’));
+
+```
+card.appendChild(mkField('エリア名',makeTextInput(z,'name','エリア '+(i+1))));
+
+/* Input mode toggle */
+var mt=h('div',{class:'mode-toggle'});mt.appendChild(h('div',{class:'field-label'},'入力方式'));
+var mb=h('div',{class:'mode-btns'});
+[['dim','幅 × 高さ'],['direct','面積直接入力']].forEach(function(p){
+  mb.appendChild(h('button',{class:'mode-btn'+(z.inputMode===p[0]?' active':''),onClick:function(){z.inputMode=p[0];S.showResults=false;render()}},p[1]));
+});mt.appendChild(mb);card.appendChild(mt);
+
+var badgeId='zb-'+z.id;
+var badge=document.createElement('div');badge.className='area-badge';badge.id=badgeId;
+function updBadge(){var a=zA(z);if(a>0){badge.textContent='面積: '+fA(a);badge.classList.add('visible')}else badge.classList.remove('visible')}
+
+if(z.inputMode==='dim'){
+  card.appendChild(mkRow2(mkField('幅 ('+u+')',makeNumInput(z,'width',null,updBadge)),mkField('高さ/奥行 ('+u+')',makeNumInput(z,'height',null,updBadge))));
+  updBadge();card.appendChild(badge);
+}else{
+  card.appendChild(mkField('面積 ('+aU()+')',makeNumInput(z,'directArea',null,updBadge)));
+  updBadge();card.appendChild(badge);
+}
+app.appendChild(card);
+```
+
+});
+app.appendChild(h(‘button’,{class:‘add-btn’,onClick:function(){S.zones.push({id:genId(),name:’’,inputMode:‘dim’,width:’’,height:’’,directArea:’’});render()}},’+ エリアを追加’));
+
+/* ─── Materials ─── */
+app.appendChild(secHdr(‘◈’,‘素材・塗料設定’,‘使用する素材または塗料の情報を入力’));
+S.materials.forEach(function(m,i){
+var isPaint=m.matType===‘paint’;
+var card=h(‘div’,{class:’card ’+(isPaint?‘accent-p’:‘accent-s’)});
+if(S.materials.length>1)card.appendChild(h(‘button’,{class:‘remove’,onClick:function(){S.materials=S.materials.filter(function(mm){return mm.id!==m.id});render()}},‘×’));
+
+```
+card.appendChild(mkField('名称',makeTextInput(m,'name',isPaint?'塗料 '+(i+1):'素材 '+(i+1))));
+
+/* Material type toggle */
+var tt=h('div',{class:'mode-toggle'});tt.appendChild(h('div',{class:'field-label'},'種類'));
+var tb=h('div',{class:'type-btns'});
+[['sheet','シート・タイル'],['paint','塗料']].forEach(function(p){
+  tb.appendChild(h('button',{class:'type-btn'+(m.matType===p[0]?(p[0]==='paint'?' active-paint':' active-sheet'):''),onClick:function(){m.matType=p[0];S.showResults=false;render()}},p[1]));
+});tt.appendChild(tb);card.appendChild(tt);
+
+if(!isPaint){
+  /* ── Sheet/Tile fields ── */
+  card.appendChild(mkRow2(mkField('1枚の幅 ('+u+')',makeNumInput(m,'width')),mkField('1枚の高さ ('+u+')',makeNumInput(m,'height'))));
+  var md2=h('div',{class:'mode-toggle'});md2.appendChild(h('div',{class:'field-label'},'販売形態'));
+  var mb2=h('div',{class:'mode-btns'});
+  [['piece','単品販売'],['set','セット販売']].forEach(function(p){mb2.appendChild(h('button',{class:'mode-btn'+(m.saleMode===p[0]?' active':''),onClick:function(){m.saleMode=p[0];S.showResults=false;render()}},p[1]))});
+  md2.appendChild(mb2);card.appendChild(md2);
+  if(m.saleMode==='piece')card.appendChild(mkField('1枚あたりの単価 (円)',makeNumInput(m,'unitPrice','0')));
+  else card.appendChild(mkRow2(mkField('1セットの枚数',makeNumInput(m,'pcsPerSet','100')),mkField('セット価格 (円)',makeNumInput(m,'setPrice','9800'))));
+  var sa=h('div',{class:'stock-input-area'});sa.appendChild(h('div',{class:'field-label',style:'margin-bottom:5px'},'手持ち在庫から逆算（任意）'));
+  sa.appendChild(mkField('手持ち枚数',makeNumInput(m,'stockPcs','未入力で省略')));card.appendChild(sa);
+}else{
+  /* ── Paint fields ── */
+  card.appendChild(mkField('塗布面積 (m²/L) ※1Lあたりの塗布可能面積',makeNumInput(m,'coverage','例: 10')));
+  card.appendChild(mkRow2(mkField('1缶の容量 (L)',makeNumInput(m,'canSize','例: 4')),mkField('1缶の価格 (円)',makeNumInput(m,'canPrice','例: 3500'))));
+  card.appendChild(mkField('塗り回数',makeNumInput(m,'coats','1')));
+  var sa2=h('div',{class:'stock-input-area'});sa2.appendChild(h('div',{class:'field-label',style:'margin-bottom:5px'},'手持ち在庫から逆算（任意）'));
+  sa2.appendChild(mkField('手持ち量 (L)',makeNumInput(m,'stockLiters','未入力で省略')));card.appendChild(sa2);
+}
+
+/* Target zones */
+var tz=document.createElement('div');tz.style.marginTop='8px';tz.appendChild(h('div',{class:'field-label',style:'margin-bottom:6px'},'適用エリア'));
+var chips=h('div',{class:'zone-chips'});
+S.zones.forEach(function(z){var active=m.targetZoneIds.indexOf(z.id)!==-1;
+  chips.appendChild(h('button',{class:'zone-chip'+(active?' active':''),onClick:function(){var idx=m.targetZoneIds.indexOf(z.id);if(idx!==-1)m.targetZoneIds.splice(idx,1);else m.targetZoneIds.push(z.id);S.showResults=false;render()}},z.name||'エリア'))});
+tz.appendChild(chips);card.appendChild(tz);app.appendChild(card);
+```
+
+});
+app.appendChild(h(‘button’,{class:‘add-btn’,onClick:function(){S.materials.push({id:genId(),name:’’,matType:‘sheet’,width:’’,height:’’,saleMode:‘piece’,unitPrice:’’,pcsPerSet:’’,setPrice:’’,stockPcs:’’,targetZoneIds:[],coverage:’’,canSize:’’,canPrice:’’,coats:‘1’,stockLiters:’’});render()}},’+ 素材・塗料を追加’));
+
+/* Calc button */
+var ok=canCalc();app.appendChild(h(‘button’,{class:’calc-btn ’+(ok?‘on’:‘off’),id:‘calc-btn’,onClick:function(){if(canCalc()){S.showResults=true;render()}}},‘計算する’));
+
+/* ─── Results ─── */
+if(S.showResults){
+var results=calcResults();var grand=results.reduce(function(s,r){return s+r.totalCost},0);
+var rd=h(‘div’,{class:‘results’});rd.appendChild(secHdr(‘◉’,‘計算結果’,’’));
+
+```
+results.forEach(function(r){
+  var rc=h('div',{class:'result-card'});
+  var nm=h('div',{class:'mat-name'},r.name);
+  if(r.isPaint)nm.appendChild(h('span',{class:'badge-paint'},'塗料'));
+  else{nm.appendChild(h('span',{class:'badge-sheet'},'シート・タイル'));if(r.isSet)nm.appendChild(h('span',{class:'badge-set'},'セット'))}
+  rc.appendChild(nm);
+  var tg=h('div',{class:'zone-tags'});r.tZoneNames.forEach(function(n){tg.appendChild(h('span',{class:'zone-tag'},n))});rc.appendChild(tg);
+  rc.appendChild(rRow('対象合計面積',fA(r.totalArea)));
+  rc.appendChild(h('div',{class:'divider'}));
+
+  if(r.isPaint){
+    rc.appendChild(rRow('塗布面積',r.coverageDisp+' m²/L'));
+    rc.appendChild(rRow('塗り回数',r.coats+' 回'));
+    rc.appendChild(rRow('必要塗料量',r.litersNeeded.toFixed(2)+' L','hl'));
+    rc.appendChild(rRow('必要缶数（'+r.canSize+'L/缶）',r.cansNeeded+' 缶','hl'));
+    rc.appendChild(rRow('購入総量',r.totalLiters.toFixed(2)+' L'));
+    if(r.surplusLiters>0)rc.appendChild(rRow('余り量','+'+r.surplusLiters.toFixed(2)+' L','sub'));
+    rc.appendChild(h('div',{class:'divider'}));
+    rc.appendChild(rRow('1缶の価格','¥'+r.canPrice.toLocaleString()));
+  }else{
+    rc.appendChild(rRow('素材1枚の面積',fA(r.matArea)));
+    rc.appendChild(rRow('必要枚数',r.reqPcs+' 枚','hl'));
+    if(r.isSet){rc.appendChild(rRow('必要セット数（'+r.pcsPerSet+'枚/set）',r.buyUnits+' セット','hl'));rc.appendChild(rRow('購入総枚数',r.totalPcs+' 枚'));rc.appendChild(rRow('余り枚数',r.surpPcs+' 枚','sub'))}
+    rc.appendChild(rRow('購入分の総面積',fA(r.boughtArea)));
+    if(r.surpArea>0)rc.appendChild(rRow('余り面積','+ '+fA(r.surpArea),'sub'));
+    rc.appendChild(h('div',{class:'divider'}));
+    rc.appendChild(rRow(r.priceLabel,'¥'+r.price.toLocaleString()));
+    if(r.isSet&&r.pcsPerSet>0)rc.appendChild(rRow('1枚あたり単価','¥'+(r.price/r.pcsPerSet).toLocaleString(undefined,{maximumFractionDigits:1}),'sub'));
+  }
+
+  var st=h('div',{class:'subtotal'});st.appendChild(h('span',{class:'label'},'小計'));st.appendChild(h('span',{class:'val'},'¥'+r.totalCost.toLocaleString()));rc.appendChild(st);
+
+  /* Stock reverse */
+  if(r.hasStock){
+    var sb=h('div',{class:'stock-box'});sb.appendChild(h('div',{class:'stitle'},'在庫からの逆算'));
+    if(r.isPaint){
+      sb.appendChild(rRow('手持ち量',r.stockVal+' L'));
+      sb.appendChild(rRow('施工可能面積',r.stockCoverDisp));
+      var dr=h('div',{class:'r-row'});dr.appendChild(h('span',{class:'label'},'必要面積との差'));
+      var dv=document.createElement('span');dv.className=r.stockDiff>=0?'stock-plus':'stock-minus';dv.style.cssText="font-family:'DM Mono',monospace;font-weight:700;font-size:13px";
+      dv.textContent=r.stockDiff>=0?'+ '+fA(r.stockDiff)+' 余裕あり':'- '+fA(Math.abs(r.stockDiff))+' 不足';dr.appendChild(dv);sb.appendChild(dr);
+      if(r.stockDiff<0)sb.appendChild(h('div',{class:'stock-note'},'→ 追加で '+r.stockShortage));
+    }else{
+      sb.appendChild(rRow('手持ち枚数',r.stockVal+' 枚'));sb.appendChild(rRow('施工可能面積',fA(r.stockArea)));
+      var dr2=h('div',{class:'r-row'});dr2.appendChild(h('span',{class:'label'},'必要面積との差'));
+      var dv2=document.createElement('span');dv2.className=r.stockDiff>=0?'stock-plus':'stock-minus';dv2.style.cssText="font-family:'DM Mono',monospace;font-weight:700;font-size:13px";
+      dv2.textContent=r.stockDiff>=0?'+ '+fA(r.stockDiff)+' 余裕あり':'- '+fA(Math.abs(r.stockDiff))+' 不足';dr2.appendChild(dv2);sb.appendChild(dr2);
+      if(r.stockDiff<0)sb.appendChild(h('div',{class:'stock-note'},'→ 追加で '+Math.ceil(Math.abs(r.stockDiff)/(r.matArea||1))+' 枚必要'));
+    }
+    rc.appendChild(sb);
+  }
+  rd.appendChild(rc);
+});
+var gd=h('div',{class:'grand'});gd.appendChild(h('div',{class:'label'},'合計金額'));gd.appendChild(h('div',{class:'val'},'¥'+grand.toLocaleString()));rd.appendChild(gd);
+app.appendChild(rd);
+```
+
+}
+}
+
+function calcResults(){
+/* Convert zone areas to m² for paint calc */
+var factor=UNITS.find(function(u){return u.key===S.unit}).factor;
+
+return S.materials.map(function(m){
+var tZ=S.zones.filter(function(z){return m.targetZoneIds.indexOf(z.id)!==-1});
+var totalArea=tZ.reduce(function(s,z){return s+zA(z)},0);
+var totalAreaM2=totalArea/(factor*factor);
+
+```
+if(m.matType==='paint'){
+  var covM2=parseFloat(m.coverage)||0;
+  var canSz=parseFloat(m.canSize)||0;
+  var canPr=parseFloat(m.canPrice)||0;
+  var coats=parseInt(m.coats)||1;
+  var litersNeeded=covM2>0?(totalAreaM2*coats)/covM2:0;
+  var cansNeeded=canSz>0?Math.ceil(litersNeeded/canSz):0;
+  var totalLiters=cansNeeded*canSz;
+  var surplusLiters=totalLiters-litersNeeded;
+  var totalCost=cansNeeded*canPr;
+  var stockL=parseFloat(m.stockLiters)||0;
+  var stockCoverM2=stockL*covM2/Math.max(coats,1);
+  var stockCoverUnit=stockCoverM2*factor*factor;
+  var stockDiff=stockCoverUnit-totalArea;
+  var shortage='';
+  if(stockDiff<0){var shortL=covM2>0?Math.abs(totalAreaM2-stockCoverM2)*Math.max(coats,1)/covM2:0;shortage=shortL.toFixed(2)+' L（'+( canSz>0?Math.ceil(shortL/canSz):0)+' 缶）必要'}
+  return{name:m.name||'未命名塗料',isPaint:true,tZoneNames:tZ.map(function(z){return z.name||'未命名エリア'}),totalArea:totalArea,coverageDisp:covM2,coats:coats,litersNeeded:litersNeeded,canSize:canSz,cansNeeded:cansNeeded,totalLiters:totalLiters,surplusLiters:surplusLiters,canPrice:canPr,totalCost:totalCost,
+    hasStock:stockL>0,stockVal:stockL,stockCoverDisp:fA(stockCoverUnit),stockDiff:stockDiff,stockShortage:shortage};
+}else{
+  var mw=parseFloat(m.width),mh=parseFloat(m.height),matArea=(mw>0&&mh>0)?mw*mh:0;
+  var isSet=m.saleMode==='set',pps=isSet?(parseInt(m.pcsPerSet)||0):1;
+  var price=isSet?(parseFloat(m.setPrice)||0):(parseFloat(m.unitPrice)||0);
+  var reqPcs=matArea>0?Math.ceil(totalArea/matArea):0;
+  var bU,tP,tC;if(isSet){bU=pps>0?Math.ceil(reqPcs/pps):0;tP=bU*pps;tC=bU*price}else{bU=reqPcs;tP=reqPcs;tC=reqPcs*price}
+  var bA=tP*matArea,sP=tP-reqPcs,sA=bA-totalArea;
+  var skP=parseInt(m.stockPcs)||0,skA=skP*matArea,skD=skA-totalArea;
+  return{name:m.name||'未命名素材',isPaint:false,isSet:isSet,pcsPerSet:pps,matArea:matArea,tZoneNames:tZ.map(function(z){return z.name||'未命名エリア'}),totalArea:totalArea,reqPcs:reqPcs,buyUnits:bU,totalPcs:tP,price:price,totalCost:tC,priceLabel:isSet?'セット単価':'単価',boughtArea:bA,surpPcs:sP,surpArea:sA,
+    hasStock:skP>0,stockVal:skP,stockArea:skA,stockDiff:skD};
+}
+```
+
+});
+}
+
+render();
+if(‘serviceWorker’in navigator)navigator.serviceWorker.register(’./sw.js’).catch(function(){});
+</script>
+
+</body>
+</html>
